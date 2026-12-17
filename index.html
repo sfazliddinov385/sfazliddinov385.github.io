@@ -1011,9 +1011,7 @@ a.di::after{top:37px;left:calc(50% - 24px);height:14px;width:14px;border-radius:
 #tb .cur{position:relative}
 #start #sn [data-open=computer]:first-of-type{font-weight:600}
 #start #sr>p{padding:0 6px}
-.win.max .mx svg{display:none}
-.win.max .mx:before,.win.max .mx:after{content:"";position:absolute;width:6px;height:5px;box-shadow:0 0 0 1px #34485e,inset 0 0 0 .6px #34485e;border:1px solid white;border-top-width:2px;background:#8ab4dc;transform:translate(1.5px,-1.5px)}
-.win.max .mx:after{transform:translate(-1px,1px)}
+.win:not(.max) .ctl .mx .restoreIcon,.win.max .ctl .mx svg>path{display:none}
 #desk #gadgets[hidden]{display:none}
 #start .findBox:has(input:not(:placeholder-shown)) input{padding-right:3px}
 #note{position:relative}
@@ -1924,12 +1922,14 @@ function bounds(el){
  return {left:r.left/shellScale,right:r.right/shellScale,top:r.top/shellScale,bottom:r.bottom/shellScale,width:r.width/shellScale,height:r.height/shellScale}
 }
 const W={};let shook=[],z=10,cur=null,step=0;
+// Use one centered SVG for both states, including the wider touch controls.
+const restoreIcon='<g class="restoreIcon" stroke-width="1.5" fill="#8ab4dc"><rect x="4.5" y="1.5" width="6" height="6"/><rect x="1.5" y="4.5" width="6" height="6"/></g>';
 const CT=[['mn','Minimize','M1 10h10'],['mx','Maximize','M1.500 2h9v8h-9z'],['x','Close','M1.500 1.500l9 9M10.500 1.500l-9 9']];
 const deskH=()=>deskHeight-$('#task').offsetHeight;
 for(const el of $$('.win')){
  const id=el.id.slice(2),d=el.dataset;W[id]={id,el,open:false,min:false};
  el.setAttribute('role','dialog');el.setAttribute('aria-label',d.t);el.tabIndex=-1;
- el.insertAdjacentHTML('afterbegin',`<header class="bar">${ic(d.i)}<h2>${d.t}</h2><div class="ctl">${CT.map(c=>`<button class="${c[0]}" aria-label="${c[1]} ${d.t}"><svg viewBox="0 0 12 12"><path d="${c[2]}"/></svg></button>`).join('')}</div></header>`);
+ el.insertAdjacentHTML('afterbegin',`<header class="bar">${ic(d.i)}<h2>${d.t}</h2><div class="ctl">${CT.map(c=>`<button class="${c[0]}" aria-label="${c[1]} ${d.t}"><svg viewBox="0 0 12 12"><path d="${c[2]}"/>${c[0]==='mx'?restoreIcon:''}</svg></button>`).join('')}</div></header>`);
  el.insertAdjacentHTML('beforeend',['n','e','s','w','ne','nw','se','sw'].map(r=>`<i class="rz ${r}" data-r="${r}"></i>`).join(''));
  const w=W[id],bar=el.querySelector('.bar');
  // Rebuilding the taskbar can change the hit target during a WebKit tap.
