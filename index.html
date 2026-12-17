@@ -15,7 +15,7 @@ addEventListener('load',()=>{
  document.head.append(font)
 },{once:true})
 </script>
-<style>.boot body:not(.ready)>:not(#hello){visibility:hidden}</style>
+<style>.boot body:not(.ready)>:not(#hello,#winBoot){visibility:hidden}</style>
 <style>
 :root{--tb:40px;--tint:96,158,214;--ui:"Segoe UI","Open Sans",system-ui,sans-serif;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
@@ -33,12 +33,45 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}a{color:#0a58b5}
 <meta property="og:url" content="https://sfazliddinov385.github.io/">
 <meta property="og:image" content="https://sfazliddinov385.github.io/portfolio/preview.jpg?v=2">
 <meta property="og:description" content="Investigate a simulated alert and explore how I tested a detection for stolen AWS credentials.">
+<style>
+/* Keep the boot screen independent of the desktop wallpaper and shell zoom. */
+#winBoot{display:none}
+html.starting,html.starting body{background-color:#000}
+html.starting body>#winBoot{
+ display:block;visibility:visible;position:fixed;inset:0;z-index:11000;
+ overflow:hidden;isolation:isolate;container-type:size;user-select:none;
+ color:#fafafa;background:#000;touch-action:manipulation;cursor:default
+}
+#bootField,#bootCaption{position:absolute;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+#bootField{top:39%;width:min(98vw,98vh,566px);height:auto;width:min(98cqw,98cqh,566px);aspect-ratio:1}
+#bootCaption{
+ top:75.3%;white-space:nowrap;text-align:center;
+ font:350 clamp(18px,5.95vh,34px)/1.25 "Segoe UI Semilight","Segoe UI",var(--ui);
+ font-size:clamp(17px,min(6.15cqw,5.95cqh),34px);
+ text-shadow:0 0 1px #ffffff40;letter-spacing:.005em
+}
+#bootSkip{position:absolute;bottom:max(6px,env(safe-area-inset-bottom));right:max(8px,env(safe-area-inset-right));
+ min-height:44px;min-width:62px;border:none;border-radius:3px;background:transparent;
+ color:#bcbcbc;opacity:0;font:13px var(--ui);transition:opacity .18s;cursor:pointer}
+#winBoot.showSkip #bootSkip,#bootSkip:focus-visible{opacity:.78}
+#winBoot #bootSkip:hover,#winBoot #bootSkip:focus-visible{opacity:1;color:white}
+@media(hover:none){#winBoot #bootSkip{opacity:.75}}
+@media(max-aspect-ratio:4/5){#bootField{top:41%}#bootCaption{top:68%}}
+@media(max-height:400px){#bootSkip{bottom:0;right:0}}
+@media(prefers-reduced-motion:reduce){html.starting body>#winBoot{display:none}}
+</style>
 </head>
 <body>
 <script>
-// Each launch opens on the sign-in screen unless reduced motion is requested.
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('boot');
+// Paint black before the desktop data is parsed. Keep shared links immediate.
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!['#investigate','#case','#readme'].includes(location.hash))
+ document.documentElement.classList.add('boot','starting');
 </script>
+<div id="winBoot">
+ <canvas id="bootField" width="720" height="720" aria-hidden="true"></canvas>
+ <span id="bootCaption" role="status">Starting Windows</span>
+ <button id="bootSkip" type="button" aria-label="Skip startup">Skip</button>
+</div>
 
 <!-- Desktop artwork and icons. The original portfolio drawings are retained for custom shortcuts. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -514,10 +547,6 @@ a.di::after{content:"";position:absolute;left:28px;top:37px;width:15px;height:15
 <div id="hello">
  <div id="signIn" role="group" aria-label="BeckOS automatic sign-in">
   <div class="logPortrait"><svg class="ic" aria-hidden="true"><use href="#i-me"/></svg></div>
-  <div id="startPrompt" hidden>
-   <div>Beck Fazliddinov</div>
-   <button id="startLogin" type="button"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9h5l6-5v16l-6-5H2z" fill="white"/><path d="M16 8q4 4 0 8M19 5q7 7 0 14" stroke="white" stroke-width="2" fill="none"/></svg><span>Click anywhere to start</span></button>
-  </div>
   <div class="typing" aria-hidden="true">
    <div class="loginLine active" id="autoName" data-label="User name"></div>
    <div class="loginLine" id="autoDots" data-label="Password"></div>
@@ -525,6 +554,7 @@ a.di::after{content:"";position:absolute;left:28px;top:37px;width:15px;height:15
   </div>
  </div>
  <div id="introOptions">
+  <button id="enableIntroAudio" type="button" hidden>Enable sound</button>
   <button id="skipLogin" type="button">Skip</button>
  </div>
  <div id="wel" role="status" hidden><i></i>Welcome</div>
@@ -1026,11 +1056,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #signIn,#signedOut{display:flex;align-items:center;flex-direction:column}
 #signIn{margin-bottom:32px}
 #hello.waiting{cursor:pointer}
-#startPrompt{height:69px;display:grid;justify-items:center;align-content:start;gap:4px;font:23px/1.2 var(--ui)}
-#startPrompt:not([hidden])+.typing{display:none}
-#startLogin{display:flex;gap:7px;align-items:center;justify-content:center;min-height:40px;padding:4px 12px;background:transparent;border:1px solid transparent;border-radius:4px;color:white;font:15px/1.3 var(--ui);text-shadow:0 1px 3px #013;cursor:pointer}
-#startLogin .ic{font-size:18px;filter:drop-shadow(0 1px 2px #013)}
-#startLogin:hover,#startLogin:focus-visible{background:#0059a055;border-color:#fff8}
 .logPortrait{position:relative;width:126px;height:126px;margin:0 auto 19px;display:grid;place-items:center;border-radius:9px;border:1px solid #2e506c;background:linear-gradient(152deg,#ffffffd9,#9dc5e2a8 32%,#edf8ffb0 66%,#78abc9c7);box-shadow:inset 0 0 0 1px #fffd,inset 0 0 3px 2px #fff5,0 2px 9px #00274c96}
 .logPortrait:after{content:"";position:absolute;inset:2px 2px 44%;border-radius:6px;background:linear-gradient(157deg,#fff6,#fff0 90%);clip-path:polygon(0 0,100% 0,100% 61%,0 100%)}
 .logPortrait .ic{font-size:112px;background:white;border:1px solid #365973;box-shadow:0 0 0 1px #ffffffcf;border-radius:3px;overflow:hidden}
@@ -2085,11 +2110,107 @@ $('#themes').onclick=e=>{const b=e.target.closest('button');if(b)theme(+b.datase
 theme(Math.min(T.length-1,Math.max(0,parseInt(store.get('theme7')??(store.get('theme')===null?0:Number(store.get('theme'))+1))||0)));
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(wall,120)});
 
+/* The four lights follow smooth, staggered paths into the uploaded logo. */
+const startup=(()=>{
+ const root=document.documentElement,screen=$('#winBoot'),canvas=$('#bootField');
+ const ctx=canvas.getContext('2d'),logo=new Image();
+ logo.src='data:image/webp;base64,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';
+ const total=3880;
+ screen.addEventListener('pointermove',()=>screen.classList.add('showSkip'),{passive:true});
+ let frame=0,started=0,safety=0;
+ const paths=[
+  ['255,66,19',0, [[-25,-85],[-47,-61],[-20,-25],[32,8],[55,41],[18,59],[-32,42],[-56,2],[-40,-33],[-12,-40],[-9,-24],[-13,-16]]],
+  ['126,236,47',145, [[66,-43],[49,-10],[5,18],[-42,31],[-65,9],[-44,-23],[-6,-52],[41,-49],[61,-17],[43,8],[24,5],[17,-7]]],
+  ['9,163,255',75, [[-72,43],[-45,18],[-5,-9],[35,-40],[13,-67],[-30,-61],[-65,-24],[-58,20],[-24,45],[6,34],[-1,17],[-17,11]]],
+  ['255,216,23',230, [[34,80],[47,57],[20,23],[-25,-9],[-49,-40],[-8,-60],[44,-35],[62,8],[48,43],[15,51],[4,31],[12,19]]]
+ ];
+ const clamp=x=>Math.min(1,Math.max(0,x));
+ const ramp=(x,a,b)=>{const u=clamp((x-a)/(b-a));return u*u*(3-2*u)};
+ function point(path,u){
+  const t=clamp(u)*(path.length-1),i=Math.min(path.length-2,Math.floor(t)),f=t-i;
+  const a=path[Math.max(i-1,0)],b=path[i],c=path[i+1],d=path[Math.min(i+2,path.length-1)];
+  return b.map((v,k)=>v+.5*f*((c[k]-a[k])+f*((2*a[k]-5*v+4*c[k]-d[k])+f*(3*(v-c[k])+d[k]-a[k]))))
+ }
+ function light(rgb){
+  const sprite=document.createElement('canvas');sprite.width=sprite.height=160;
+  const g=sprite.getContext('2d'),rad=g.createRadialGradient(80,80,0,80,80,80);
+  rad.addColorStop(0,'#fff');rad.addColorStop(.05,'#fff');
+  for(const [r,a] of [[.13,1],[.23,.8],[.39,.36],[.6,.13],[1,0]])rad.addColorStop(r,'rgba('+rgb+','+a+')');
+  g.fillStyle=rad;g.fillRect(0,0,160,160);return sprite
+ }
+ const lights=paths.map(([rgb,delay,path])=>({sprite:light(rgb),delay,path}));
+ const white=light('255,248,222');
+ function draw(img,x,y,r,alpha){
+  if(alpha<=0)return;
+  ctx.globalAlpha=clamp(alpha);ctx.drawImage(img,x-r,y-r,2*r,2*r)
+ }
+ function render(ms){
+  ctx.setTransform(2,0,0,2,360,360);
+  ctx.clearRect(-180,-180,360,360);
+  const reveal=ramp(ms,2100,2650),pulse=Math.exp(-Math.pow((ms-2550)/230,2));
+  ctx.globalCompositeOperation='source-over';
+  // Sample just the glow. The caption is rendered separately as sharp live text.
+  if(reveal && logo.naturalWidth){
+   ctx.globalAlpha=reveal*(.97+.03*Math.cos((ms-2700)*.006));
+   ctx.drawImage(logo,155,38,210,210,-105,-105,210,210)
+  }
+  ctx.globalCompositeOperation='lighter';
+  if(ms<3030){
+   for(const {sprite,delay,path} of lights){
+    const u=(ms-120-delay)/(2380-delay);
+    if(u<=0)continue;
+    const growth=ramp(u,0,.78),merge=ramp(u,.77,1);
+    const intensity=ramp(u,0,.12)*(1-ramp(ms,2210,2820));
+    const size=7+growth*11+merge*24;
+    for(let i=10;i>0;i--){
+     const [x,y]=point(path,u-i*.0036);
+     draw(sprite,x,y,size*(1-i*.041),intensity*.105*(1-i/11))
+    }
+    const [x,y]=point(path,u);
+    draw(sprite,x,y,size*1.8,intensity*.17);
+    draw(sprite,x,y,size,intensity);
+    draw(sprite,x,y,1.9+2*growth,intensity*.65)
+   }
+   draw(white,0,0,67,pulse*.38)
+  }
+  if(ms>2650&&logo.naturalWidth){
+   ctx.globalAlpha=.12*(1-ramp(ms,2700,3100))+.05*(1+Math.sin((ms-3120)*.007));
+   ctx.drawImage(logo,155,38,210,210,-105,-105,210,210)
+  }
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'
+ }
+ function stop(){
+  cancelAnimationFrame(frame);clearTimeout(safety);
+  root.classList.remove('starting');screen.style.opacity='';
+ }
+ function handoff(){
+  stop();hello.inert=false;
+  if(!signingIn||loginRunning)return;
+  loginRunning=true;typeLogin()
+ }
+ function tick(now){
+  const ms=now-started;
+  if(ms>=total){handoff();return}
+  render(ms);
+  if(ms>3520)screen.style.opacity=String(1-ramp(ms,3520,total));
+  frame=requestAnimationFrame(tick)
+ }
+ function run(){
+  screen.classList.remove('showSkip');
+  root.classList.add('starting');
+  started=performance.now();
+  if(!ctx){handoff();return}
+  render(0);frame=requestAnimationFrame(tick);
+  safety=setTimeout(handoff,total+300)
+ }
+ return {run,stop}
+})();
+
 /* The login is a movie made from fixed display text. No editable fields. */
-const hello=$('#hello'),options=$('#introOptions'),startPrompt=$('#startPrompt');
+const hello=$('#hello'),options=$('#introOptions'),bootSkip=$('#bootSkip');
 const autoName=$('#autoName'),autoDots=$('#autoDots'),goArrow=$('#goArrow');
 const welcome=$('#wel'),signedOut=$('#signedOut'),signIn=$('#signIn');
-let loginTimer,fadeTimer,signingIn=false,keyBuffers,keysReady=false,loginRunning=false;
+let loginTimer,fadeTimer,signingIn=false,keyBuffers,loginRunning=false;
 const skipLogin=$('#skipLogin'),gestures=['pointerdown','touchend','click','keydown'];
 function lockDesktop(lock){
  for(const node of $$('#desk,#task,#start,.win,.pop,#menu'))node.toggleAttribute('inert',lock)
@@ -2110,7 +2231,7 @@ function prepareClicks(){
     const bytes=Uint8Array.from(atob(raw),c=>c.charCodeAt(0));
     return ctx.decodeAudioData(bytes.buffer).catch(()=>null)
    })
-   Promise.all(keyBuffers).then(()=>{keysReady=true;soundReady()})
+   Promise.all(keyBuffers).then(soundReady)
   }
   return ctx
  }catch{return null}
@@ -2134,23 +2255,19 @@ function unlockTyping(e){
  if(context?.state!=='running')prepareClicks();
  soundReady()
 }
-// AudioContext can be suspended until a trusted gesture. Don't advance
-// the animation or queue silent keystrokes while the browser is waiting.
+// A browser may require a tap for sound. The visuals always continue.
 function soundReady(){
- if(!signingIn||loginRunning)return;
+ if(!signingIn)return;
  const waiting=context?.state!=='running';
- startPrompt.hidden=!waiting;
  hello.classList.toggle('waiting',waiting);
- if(waiting||!keysReady)return;
- loginRunning=true;
- typeLogin()
+ $('#enableIntroAudio').hidden=!waiting||!context
 }
 function finishLogin(){
  if(!signingIn)return;
  signingIn=false;clearTimeout(loginTimer);
  for(const type of gestures)document.removeEventListener(type,unlockTyping,true);
  context?.removeEventListener('statechange',soundReady);
- startPrompt.hidden=true;hello.classList.remove('waiting');
+ startup.stop();hello.inert=false;hello.classList.remove('waiting');
  options.hidden=true;signIn.hidden=true;welcome.hidden=false;
  enter();bootSound()
 }
@@ -2186,7 +2303,7 @@ function typeLogin(){
 }
 function beginLogin(){
  setVolume(100);
- if(calm.matches){bootSound();return}
+ if(calm.matches){startup.stop();bootSound();return}
  clearTimeout(fadeTimer);
  signingIn=true;loginRunning=false;lockDesktop(true);
  document.documentElement.classList.add('boot');
@@ -2194,13 +2311,13 @@ function beginLogin(){
  options.hidden=signIn.hidden=false;welcome.hidden=true;
  autoName.textContent=autoDots.textContent='';
  goArrow.classList.remove('pressed');
- $('#startLogin span').textContent=matchMedia('(pointer:coarse)').matches?'Tap anywhere to start':'Click anywhere to start';
- const ctx=prepareClicks();
- if(!ctx&&!window.AudioContext&&!window.webkitAudioContext){finishLogin();return}
+ hello.inert=true;
+ prepareClicks();
+ startup.run();
  for(const type of gestures)document.addEventListener(type,unlockTyping,{capture:true,passive:true});
  soundReady()
 }
-skipLogin.onclick=finishLogin;
+bootSkip.onclick=skipLogin.onclick=finishLogin;
 document.addEventListener('keydown',e=>{
  if(!signingIn||e.repeat)return;
  if(e.key==='Escape'||(e.key==='Enter'&&e.target===skipLogin)){
@@ -2294,7 +2411,7 @@ $$('.evidenceZoom').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',b.get
 $('#sd').onclick=()=>power('off');
 $('#pm').onclick=e=>{const b=bounds(e.currentTarget);showMenu([['orb','Restart',()=>power('restart')],['card','Log off',()=>logoff()]],b.right+4,b.top-40)};
 function power(how){hideStart();play(false);const p=$('#pow'),t=$('#pt2');p.hidden=false;p.className='';t.textContent=how=='off'?'Shutting down':'Restarting';sfx('shutdown');for(const k in W)if(W[k].open){W[k].open=W[k].min=false;W[k].el.hidden=true}cur=null;bar();
- const start=()=>{p.className='';p.onclick=null;removeEventListener('keydown',start);t.textContent='Starting BeckOS';setTimeout(()=>{p.hidden=true;beginLogin()},calm.matches?50:400)};
+ const start=()=>{p.className='';p.onclick=null;removeEventListener('keydown',start);p.hidden=true;beginLogin()};
  setTimeout(()=>{if(how!='off')return start();p.className='idle';t.textContent='Press any key or click to turn it back on';p.onclick=start;addEventListener('keydown',start)},1500)}
 
 /* movable desktop icons, saved in the visitor's own browser */
