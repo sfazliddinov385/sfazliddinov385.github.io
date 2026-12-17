@@ -86,19 +86,37 @@ html.starting body>#winBoot{
 #edgePage a:hover{text-decoration:underline}
 #edgePage .repoLink,.edgeTools button{flex:none;padding:5px 10px;font:600 12px var(--ui);color:#24292f;border:1px solid #c9d1da;border-radius:6px;background:#f6f8fa;box-shadow:0 1px 0 #1b1f2410;text-decoration:none}
 #edgePage .repoLink:hover,.edgeTools button:hover{background:#e7ecf0}
-.repoFrame{max-width:980px;margin:17px auto 26px;border:1px solid #d1d9e0;border-radius:7px;overflow:hidden}
-#edgeRepo{padding:0 18px}
+.repoFrame{max-width:920px;margin:17px auto 26px;border:1px solid #d1d9e0;border-radius:7px;overflow:hidden}
+#edgeRepo{padding:0 18px;zoom:.9}
+#edgeDashboard{height:100%;display:flex;flex-direction:column}
+#edgeDashboard iframe{min-height:0;flex:1;border:0;width:100%;zoom:.9}
+#edgeDashboard>a{padding:4px 12px;text-align:right;background:#f6f8fa;font-size:12px}
 .repoHead{margin:0 -18px}
 .repoLabel{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600;padding:11px 16px;border-bottom:1px solid #d1d9e0}
 #edgeState{margin-left:auto;font-weight:400;color:#586573;font-size:12px}
 #edgeReadme{padding:22px 28px;font:15px/1.55 -apple-system,BlinkMacSystemFont,var(--ui)}
-#edgeReadme img{display:block;width:100%;height:auto}
-#edgeReadme h2,#edgeReadme h3{font:600 21px/1.3 var(--ui);margin:24px 0 12px;scroll-margin-top:15px}
+#edgeReadme img{max-width:100%;height:auto;vertical-align:middle}
+#edgeReadme .figure{display:block;width:100%;margin:14px auto}
+#edgeReadme .badges{text-align:center}
+#edgeReadme .badges img{margin:3px}
+#edgeReadme :is(h1,h2,h3,h4,h5,h6){font:600 21px/1.3 var(--ui);margin:24px 0 12px;scroll-margin-top:15px}
+#edgeReadme h1{font-size:29px;margin:0 0 16px;padding-bottom:9px;border-bottom:1px solid #d1d9e0}
+#edgeReadme :is(h4,h5,h6){font-size:17px}
 #edgeReadme h2{padding-bottom:7px;border-bottom:1px solid #d1d9e0;font-size:24px}
-#edgeReadme p,#edgeReadme ul{margin:13px 0}
-#edgeReadme ul{padding-left:22px}
+#edgeReadme p,#edgeReadme ul,#edgeReadme ol{margin:13px 0}
+#edgeReadme :is(ul,ol){padding-left:24px}
+#edgeReadme pre{white-space:pre;overflow:auto;padding:14px 16px;line-height:1.5;border-radius:6px;background:#f6f8fa}
+#edgeReadme code{font:90%/1.5 Consolas,monospace}
+#edgeReadme :not(pre)>code{background:#818b981f;padding:2px 5px;border-radius:4px}
+#edgeReadme .tableWrap{overflow:auto;margin:14px 0}
+#edgeReadme blockquote{border-left:4px solid #d1d9e0;color:#59636e;padding-left:14px;margin:14px 0}
+#edgeReadme details{margin:10px 0}
+#edgeReadme summary{cursor:pointer;font-weight:600}
+#edgeReadme hr{border:0;border-top:2px solid #d1d9e0;margin:20px 0}
+#edgeReadme button{background:#f6f8fa;border:1px solid #c9d1da;border-radius:5px;cursor:pointer;padding:6px 14px}
 #edgeReadme li+li{margin-top:6px}
-#edgeReadme table{border-collapse:collapse;font-size:14px;width:100%;table-layout:fixed}
+#edgeReadme table{border-collapse:collapse;font-size:14px;width:100%}
+#edgeReadme td,#edgeReadme th{overflow-wrap:normal}
 #edgeReadme td,#edgeReadme th{text-align:left;padding:6px 9px;border:1px solid #d1d9e0}
 #edgeReadme tbody tr:nth-child(2n){background:#f6f8fa}
 .edgeTools{flex-wrap:wrap}.edgeTools h3{margin:0;font:400 19px var(--ui)}
@@ -111,12 +129,15 @@ html.starting body>#winBoot{
  #edgeBox{margin:0 2px}
  #edgeBox #edgeAddress{font-size:16px;padding:0 6px;height:37px}
  #edgeBox button{width:29px;height:35px}
+ #edgeRepo,#edgeDashboard iframe{zoom:1}
  #edgeRepo{padding:0}.repoHead{margin:0;padding:11px 10px;gap:6px;font-size:13px}
  .repoHead .ic{font-size:23px}
  #edgePage .repoLink{font-size:11px;padding:7px 5px}
  .repoFrame{margin:0;border:0;border-radius:0}
  .repoLabel{padding:9px 12px}
- #edgeReadme{padding:14px;font-size:14px}
+ #edgeReadme{padding:14px 16px;font-size:13.5px}
+ #edgeReadme h1{font-size:22px}
+ #edgeReadme .figure:first-child{margin-top:0}
  #edgeReadme h2{font-size:21px}#edgeReadme h3{font-size:18px}
  #edgeReadme th,#edgeReadme td{font-size:12px;padding:4px}
  .edgeTools{padding:12px;gap:6px}
@@ -443,7 +464,7 @@ a.di::after{content:"";position:absolute;left:28px;top:37px;width:15px;height:15
   <button type="button" id="edgeHome" aria-label="About me" title="About me"><svg viewBox="0 0 24 24"><path d="M1 12 12 2l11 10M4 9v13h6v-7h4v7h6V9"/></svg></button>
   <div id="edgeBox">
    <input id="edgeAddress" type="text" aria-label="Search the web or enter an address" placeholder="Search the web or enter an address" aria-describedby="edgeHint" inputmode="search" enterkeyhint="go" spellcheck="false" autocapitalize="none" autocorrect="off" maxlength="2048" required>
-   <button type="submit" aria-label="Go" title="Open in a new tab"><svg viewBox="0 0 24 24"><path d="M14 4l8 8-8 8M2 12h20"/></svg></button>
+   <button type="submit" aria-label="Go" title="Go"><svg viewBox="0 0 24 24"><path d="M14 4l8 8-8 8M2 12h20"/></svg></button>
   </div>
   <button type="button" id="edgeFav" aria-label="Favorites" title="Favorites" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 2l3.2 6.4 7 1-5.1 5 1.2 7-6.3-3.3-6.3 3.3 1.2-7-5.1-5 7-1Z"/></svg></button>
  </form>
@@ -454,10 +475,11 @@ a.di::after{content:"";position:absolute;left:28px;top:37px;width:15px;height:15
     <a class="repoLink" href="https://github.com/sfazliddinov385/about-me" target="_blank" rel="noopener noreferrer">View on GitHub &#8599;</a>
    </div>
    <div class="repoFrame">
-    <div class="repoLabel"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 5Q7 2 2 4v12q5-2 8 1 3-3 8-1V4q-5-2-8 1v12"/></svg>README.md<span id="edgeState" role="status"></span></div>
+    <div class="repoLabel"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 5Q7 2 2 4v12q5-2 8 1 3-3 8-1V4q-5-2-8 1v12"/></svg><span id="edgeFile">README.md</span><span id="edgeState" role="status"></span></div>
     <article id="edgeReadme" aria-label="GitHub About Me"></article>
    </div>
   </div>
+  <div id="edgeDashboard" hidden></div>
   <div id="edgeLibrary" hidden>
    <div class="edgeTools"><h3>Favorites</h3><input id="favSearch" type="search" aria-label="Search favorites" placeholder="Search favorites"><button data-open="projects">Open Projects</button></div>
    <div class="list" id="favorites"></div>
@@ -1831,10 +1853,10 @@ $('#shortcuts').innerHTML=app(APPS.find(a=>a[0]=='games'))+app(APPS.find(a=>a[0]
 /* projects folder */
 const gridURL='https://sfazliddinov385.github.io/Power-grid-network-monitoring-lab/';
 const row=p=>{
- const aws=p.i==='aws',grid=p.i==='grid',label=aws?'Open case study':grid?'Live dashboard':'Open on GitHub';
+ const aws=p.i==='aws',grid=p.i==='grid',label=aws?'Open case study':grid?'Live dashboard':'Read in Edge';
  const main=aws?'<button type="button" data-open="case"':`<a href="${grid?gridURL:GH+p.u}" ${ext}`;
- const item=`${main} class="row" data-d="${P.indexOf(p)}">${ic(p.i)}<div><b>${p.n}</b><p>${p.r||p.d}</p><small>${p.k}</small>${grid||aws?'<div class="direct">'+label+' →</div>':''}</div>${grid||aws?'':'<em>Open on GitHub</em>'}</${aws?'button':'a'}>`;
- return aws||grid?`<div class="projLine">${item}<a href="${GH+p.u}" ${ext} aria-label="${p.n} on GitHub">GitHub ↗</a></div>`:item
+ const item=`${main} class="row" data-d="${P.indexOf(p)}">${ic(p.i)}<div><b>${p.n}</b><p>${p.r||p.d}</p><small>${p.k}</small>${grid||aws?'<div class="direct">'+label+' →</div>':''}</div>${grid||aws?'':'<em>Read in Edge</em>'}</${aws?'button':'a'}>`;
+ return aws||grid?`<div class="projLine">${item}<a href="${GH+p.u}" ${ext} aria-label="Read ${p.n} in Edge">README →</a></div>`:item
 };
 
 const foot=p=>$('#foot').innerHTML=p?`${ic(p.i)}<p><b>${p.n}</b><br>${p.d}</p>`:`${ic('folder')}<p><b>${P.length} projects</b><br>Open a project to explore the case, dashboard or repository.</p>`;
@@ -2603,103 +2625,218 @@ function favorites(){
  $('#favorites').innerHTML=links.filter(([name,url])=>(name+' '+url).toLowerCase().includes(q)).map(([name,url,i])=>'<a class="row" href="'+url+'" '+ext+'>'+ic(i)+'<div><b>'+name+'</b><br><small>'+url+'</small></div></a>').join('')||'<p>No favorites match your search.</p>';
 }
 $('#favSearch').oninput=favorites;
-/* Edge-style reader. Only public README content is rendered here.
-   External navigation always uses the visitor's own browser. */
+/* In-site Edge reader. Only listed repositories and the two public lab
+   dashboards are internal destinations. Keep real hrefs for modified clicks. */
 const edgeReader=(()=>{
  const address=$('#edgeAddress'),view=$('#edgePage'),repo=$('#edgeRepo'),library=$('#edgeLibrary');
  const status=$('#edgeState'),article=$('#edgeReadme'),note=$('#edgeNote'),hint=$('#edgeHint'),retry=$('#edgeRetry');
- const raw='https://raw.githubusercontent.com/sfazliddinov385/about-me/main/';
+ const dashboard=$('#edgeDashboard'),names=['about-me',...P.map(p=>p.u)];
+ const raw='https://raw.githubusercontent.com/sfazliddinov385/';
  const snapshot="\u003cpicture>\n  \u003csource media=\"(prefers-color-scheme: dark)\" srcset=\"assets/banner-dark.svg\">\n  \u003cimg src=\"assets/banner-light.svg\" width=\"100%\" alt=\"Sarvarbek Fazliddinov. Security operations and detection engineering. M.S. Cybersecurity student at Georgia Tech. Timeline of one test run from my identity lab on 17 September 2026: 5 failed logons at 08:12:13, alert sent to Shuffle as a dry run at 08:12:19, live request held for approval at 08:25:05, approved at 08:26:06, 5 accounts disabled and confirmed in Active Directory at 08:28:01. An inset magnifies the last 160 milliseconds: the five accounts were disabled within 120 ms, then the Active Directory check ran.\">\n\u003c/picture>\n\nI work on the defensive side of security. I write detections, test them against attack activity, and run the response. I'm in the M.S. Cybersecurity program at Georgia Tech on the Information Security track, and I finished a B.S. in Computer Science at Southern New Hampshire University in 2026.\n\nThe timeline above is a real test run from one of my labs, described under [Identity attack detection and response](#identity-attack-detection-and-response).\n\n## Projects\n\n### [AWS credential misuse lab](https://github.com/sfazliddinov385/aws-credential-misuse-detection-lab)\n\nFinds an attacker using stolen AWS keys by looking at what the account does. Speed alone fails: a rate limit catches fast attacks and almost nothing slow, and it fires on normal automation all day.\n\n\u003cpicture>\n  \u003csource media=\"(prefers-color-scheme: dark)\" srcset=\"assets/fig-aws-dark.svg\">\n  \u003cimg src=\"assets/fig-aws-light.svg\" width=\"100%\" alt=\"Line chart with 95 percent interval bands: CredWatch catches 78 to 93 percent of planted attacks at every speed, from 0.1 seconds to 1 hour between attacker actions. A rate limit catches 97 to 98 percent at 2 seconds or faster and 0 to 13 percent at 5 seconds or slower. Bar chart: false alarms per day are 85.2 for the rate limit and 0.7 for CredWatch.\">\n\u003c/picture>\n\nThese numbers come from synthetic data: planted attacks on 10 cloud accounts that were never used for tuning, about 60 attacks per point. The rate limit is shown at its best setting. The repo lists what the rules still miss. Built with CloudTrail, Splunk SPL, SQL, OPA, and Python.\n\n### [Defender detection engineering lab](https://github.com/sfazliddinov385/defender-detection-engineering-lab)\n\nI ran a six-stage attack against two Windows 11 hosts in Microsoft Defender for Endpoint. Defender logged every stage and raised no incident. I wrote four KQL rules, which produced three incidents, then worked the response through isolation and cleanup.\n\n\u003cpicture>\n  \u003csource media=\"(prefers-color-scheme: dark)\" srcset=\"assets/fig-defender-dark.svg\">\n  \u003cimg src=\"assets/fig-defender-light.svg\" width=\"100%\" alt=\"Six attack stages in order: brute force, encoded PowerShell, Run key persistence, discovery, RDP lateral movement, command and control. Defender logged all six and its built-in detections raised an incident for none. My KQL rules cover four: encoded PowerShell, Run key persistence, RDP lateral movement, and command and control. Defender merged the encoded PowerShell and Run key alerts into one multi-stage incident. Incidents raised: 0 before my rules, 3 after.\">\n\u003c/picture>\n\nBuilt with Defender for Endpoint, KQL, Live Response, and the NIST 800-61 process.\n\n### [Identity attack detection and response](https://github.com/sfazliddinov385/automated-identity-attack-detection-response)\n\nSplunk detects password spraying against Active Directory and sends the alert to Shuffle. A PowerShell responder disables the accounts only after an admin approves, then checks Active Directory to confirm the change. The timeline at the top of this page is this lab's test run, and the five disabled accounts match five audit events in Splunk.\n\nBuilt with Splunk, Shuffle, Active Directory, PowerShell, and Python.\n\n### More projects\n\n- [Microsoft 365 account takeover lab](https://github.com/sfazliddinov385/Microsoft-365-account-takeover-lab) investigates a possible account takeover with four Sentinel rules. I tested credential removal in a live Entra tenant.\n- [Power grid network monitoring lab](https://github.com/sfazliddinov385/Power-grid-network-monitoring-lab) checks sensor coverage on a power-grid network and flags unusual DNP3 and Modbus commands. It alerted on 4 of 4 abnormal recordings and 0 of 3 normal ones.\n- [DriftGuard](https://github.com/sfazliddinov385/DriftGuard) replays Sigma rules against recorded Windows logs, so a broken rule fails before it ships. It found 10 of 10 expected records and flagged 0 of 91 normal process starts.\n\nEarlier work: an [AI triage agent for Microsoft Sentinel](https://github.com/sfazliddinov385/ai-sentinel-triage-agent) and [network traffic investigations](https://github.com/sfazliddinov385/threat-investigations) in Wireshark.\n\n### Tests on main\n\n\u003cpicture>\n  \u003csource media=\"(prefers-color-scheme: dark)\" srcset=\"assets/fig-tests-dark.svg\">\n  \u003cimg src=\"assets/fig-tests-light.svg\" width=\"100%\" alt=\"Latest finished test run on the main branch of four projects: AWS credential misuse lab, Microsoft 365 account takeover lab, Power grid network monitoring lab, and DriftGuard, each with its result and date.\">\n\u003c/picture>\n\nA [scheduled job](.github/workflows/figures.yml) reads these results from GitHub Actions and redraws the table. The runs themselves are public: [AWS lab](https://github.com/sfazliddinov385/aws-credential-misuse-detection-lab/actions/workflows/ci.yml), [Microsoft 365 lab](https://github.com/sfazliddinov385/Microsoft-365-account-takeover-lab/actions/workflows/ci.yml), [power grid lab](https://github.com/sfazliddinov385/Power-grid-network-monitoring-lab/actions/workflows/gridscope-ci.yml), [DriftGuard](https://github.com/sfazliddinov385/DriftGuard/actions/workflows/replay-validation.yml).\n\n## Experience\n\n**Incoming Cybersecurity Intern, MISO Cyber Threat Action Center.** Summer 2027, Carmel, Indiana.\n\n**Software Engineer Intern, Walmart Global Tech.** I shipped production features on an enterprise application used by more than 200 people. My work cut page load time by 18%, raised adoption by 25%, and automated a manual report from 4 hours down to 30 minutes, worth roughly $120K a year.\n\n**IT Intern, Ignite Professional Studies.** Front-line technical support: fixing hardware and software issues, setting up end-user devices, and keeping day-to-day IT running.\n\n## Certifications\n\n| Earned | In progress | Planned |\n|---|---|---|\n| CompTIA Security+ | CompTIA CySA+ | Microsoft SC-200 |\n| CompTIA A+ | | BTL1 |\n| AWS Cloud Practitioner | | Splunk Core Certified User |\n\n## Tools\n\n**Security operations:** Splunk, Microsoft Sentinel, Defender for Endpoint, Shuffle, Sigma, Wireshark, Nmap, MITRE ATT&CK\n\n**Languages:** Python, KQL, SPL, SQL, PowerShell, Bash, JavaScript, C++\n\n**Platforms:** AWS, Azure, Entra ID, Active Directory, Windows Server, Linux, Kali, Docker\n\n## Contact\n\n[LinkedIn](https://www.linkedin.com/in/sarvarbekfazliddinov/) or [sfazliddinov385@gmail.com](mailto:sfazliddinov385@gmail.com). I'm based in Bentonville, Arkansas, and open to remote work and relocation.";
- let source='',history=[],pos=-1,controller;
- // Build the subset of Markdown used by this README without executing HTML.
+ const cache=new Map();
+ let history=[],pos=-1,controller;
+ const current=()=>history[pos]?.page||ABOUT;
+ function route(href){
+  let url;
+  try{url=new URL(href)}catch{return}
+  if(url.username||url.password||url.protocol!=='https:')return;
+  for(const site of [gridURL,'https://sfazliddinov385.github.io/DriftGuard/']){
+   if(url.origin+url.pathname.replace(/\/?$/,'/')===site)return {site:site+url.hash}
+  }
+  if(!url.href.startsWith(GH))return;
+  const [slug,...rest]=url.pathname.split('/').slice(2);
+  const name=names.find(n=>n.toLowerCase()===slug.toLowerCase());
+  if(!name)return;
+  const path=rest.join('/').replace(/\/$/,'');
+  const file=path.replace(/^blob\/main\//,'')||'README.md';
+  if(path&&(!path.startsWith('blob/main/')||!/^[-\w./%]+\.(md|txt|spl|kql|yml|yaml|sql|png|jpe?g|webp|svg)$/i.test(file)))return;
+  const root=GH+name,base=root+'/blob/main/';
+  return {name,file,base,root,url:file==='README.md'?root:base+file,key:name+'/main/'+file,hash:url.hash}
+ }
  function make(tag,parent,txt){
   const el=document.createElement(tag);
   if(txt!=null)el.textContent=txt;
   parent.append(el);return el
  }
- function inline(parent,line){
+ function link(parent,href,title){
+  const a=make('a',parent,title);a.href=href;
+  if(!route(href)){a.target='_blank';a.rel='noopener noreferrer'}
+  return a
+ }
+ // Interpret relative links from the current file. Never insert repository HTML.
+ function resolve(dest,doc){
+  if(/^mailto:[\w.+-]+@[\w.-]+$/.test(dest))return dest;
+  try{
+   const url=new URL(dest,dest.startsWith('#')?doc.url:doc.base+doc.file);
+   if(url.protocol==='https:'&&!url.username&&!url.password)return url.href
+  }catch{}
+ }
+ function picture(parent,doc,src,alt,figure=false){
+  let href=resolve(src,doc);
+  const local=href&&route(href);
+  if(local?.key)href=raw+local.key;
+  if(!href||!(href.startsWith(raw)||href.startsWith(doc.root+'/actions/workflows/')||/^https:\/\/(img\.shields\.io|readme-typing-svg\.demolab\.com)\//.test(href))){
+   parent.append(alt);return
+  }
+  const img=make('img',parent);img.alt=alt;img.referrerPolicy='no-referrer';img.decoding='async';
+  if(figure)img.className='figure';
+  img.loading=src.includes('banner-')?'eager':'lazy';
+  img.onerror=()=>img.replaceWith(document.createTextNode(alt||'Image unavailable'));
+  img.src=href
+ }
+ function inline(parent,line,doc,depth=0){
+  if(depth>4){parent.append(line);return}
   let offset=0;
-  for(const m of line.matchAll(/\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*/g)){
+  const tokens=/\x60([^\x60]+)\x60|\*\*([^*]+)\*\*|\[!\[([^\]]*)\]\(([^)]+)\)\]\(([^)]+)\)|(!?)\[([^\]]+)\]\(([^)]+)\)|\*([^*]+)\*|<br\s*\/?>/gi;
+  for(const m of line.matchAll(tokens)){
    parent.append(line.slice(offset,m.index));offset=m.index+m[0].length;
-   if(m[3]){make('strong',parent,m[3]);continue}
-   const [,name,dest]=m;
-   if(/^#[\w-]+$/.test(dest)){
-    const a=make('a',parent,name);a.href=ABOUT+dest;
-    a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();visit(dest)};
-   }else if(/^https:\/\/(github\.com|www\.linkedin\.com)\/|^mailto:[\w.+-]+@[\w.-]+$|^\.github\/[\w./-]+$/.test(dest)){
-    const a=make('a',parent,name);a.href=dest.startsWith('.')?ABOUT+'/blob/main/'+dest:dest;
-    a.target='_blank';a.rel='noopener noreferrer'
-   }else parent.append(name)
+   if(m[1])make('code',parent,m[1]);
+   else if(m[2]||m[9])inline(make(m[2]?'strong':'em',parent),m[2]||m[9],doc,depth+1);
+   else if(m[6])picture(parent,doc,m[8],m[7]);
+   else if(m[5]||m[8]){
+    const href=resolve(m[5]||m[8],doc);
+    const target=href?link(parent,href):parent;
+    if(m[5])picture(target,doc,m[4],m[3]);
+    else inline(target,m[7],doc,depth+1)
+   }else make('br',parent)
   }
   parent.append(line.slice(offset))
  }
- function render(md,refresh=false){
-  if(md===source&&!refresh)return;
-  const frag=document.createDocumentFragment();
-  for(const piece of md.trim().split(/\r?\n\s*\r?\n/)){
-   const block=piece.trim(),lines=block.split(/\r?\n/);
-   if(block.startsWith('<picture>')){
-    const match=block.match(/<img src="(assets\/[\w-]+\.svg)"[^>]* alt="([^"]*)"/);
-    if(!match)continue;
-    const img=make('img',frag);
-    img.alt=match[2];img.loading=match[1].includes('banner')?'eager':'lazy';
-    img.decoding='async';img.referrerPolicy='no-referrer';
-    img.onerror=()=>{const p=document.createElement('p');p.textContent=img.alt;img.replaceWith(p)};
-    img.src=raw+match[1];continue
+ function render(md,doc){
+  const body=document.createElement('div');
+  if(!/\.md$/i.test(doc.file)){make('code',make('pre',body),md);return body}
+  const lines=md.replace(/\r/g,'').split('\n');
+  let parent=body,list,center;
+  for(let i=0;i<lines.length;i++){
+   const s=lines[i].trim(),item=s.match(/^([-*+]|\d+\.)\s+(.+)$/);
+   if(item){
+    const kind=item[1].endsWith('.')?'ol':'ul';
+    if(list?.localName!==kind)list=make(kind,parent);
+    inline(make('li',list),item[2],doc);continue
    }
-   const head=block.match(/^(#{2,3}) (.+)$/);
+   list=null;
+   if(!s||/^<\/?picture>|^<source /.test(s))continue;
+   if(/^<p align="center">/.test(s)){center=make('div',parent);center.className='badges';continue}
+   if(s==='</p>'){center=null;continue}
+   const img=s.match(/^<img .*?src="([^"]+)"/);
+   if(img){picture(center||parent,doc,img[1],s.match(/alt="([^"]+)"/)?.[1]||'',!center);continue}
+   if(s==='<details>'){parent=make('details',parent);continue}
+   if(s==='</details>'){parent=parent.parentNode||body;continue}
+   if(s.startsWith('<summary>')){inline(make('summary',parent),s.slice(9,-10).replaceAll('&amp;','&'),doc);continue}
+   const anchor=s.match(/^<a (?:id|name)="([\w-]+)"><\/a>$/);
+   if(anchor){make('span',parent).id='edge-'+anchor[1];continue}
+   const head=s.match(/^(#{1,6})\s+(.+)$/);
    if(head){
-    const h=make('h'+head[1].length,frag);inline(h,head[2]);
-    h.id='edge-'+h.textContent.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/ +/g,'-')
-   }else if(block.startsWith('- ')){
-    const list=make('ul',frag);
-    for(const line of lines)inline(make('li',list),line.replace(/^- /,''))
-   }else if(block.startsWith('|')&&lines[1]?.startsWith('|--')){
-    const table=make('table',frag),thead=make('thead',table),tbody=make('tbody',table);
-    lines.forEach((line,i)=>{
-     if(i===1)return;
-     const row=make('tr',i?tbody:thead);
-     for(const cell of line.slice(1,-1).split('|'))make(i?'td':'th',row,cell.trim())
-    })
-   }else inline(make('p',frag),block)
+    const h=make('h'+head[1].length,parent);inline(h,head[2],doc);
+    h.id='edge-'+h.textContent.toLowerCase().replace(/[^a-z0-9 -]/g,'').replace(/ /g,'-');continue
+   }
+   if(s.startsWith('\x60\x60\x60')){
+    const block=[];
+    while(++i<lines.length&&!lines[i].trim().startsWith('\x60\x60\x60'))block.push(lines[i]);
+    make('code',make('pre',parent),block.join('\n'));continue
+   }
+   if(s.startsWith('|')&&/^\s*\|\s*:?-+/.test(lines[i+1])){
+    const wrap=make('div',parent);wrap.className='tableWrap';
+    const table=make('table',wrap),thead=make('thead',table),tbody=make('tbody',table);
+    const row=(line,header)=>{
+     const tr=make('tr',header?thead:tbody);
+     for(const cell of line.trim().replace(/^\||\|$/g,'').split(/(?<!\\)\|/))
+      inline(make(header?'th':'td',tr),cell.trim().replaceAll('\\|','|'),doc)
+    };
+    row(s,true);i++;
+    while(lines[i+1]?.trim().startsWith('|'))row(lines[++i],false);
+    continue
+   }
+   if(/^---+$/.test(s)){make('hr',parent);continue}
+   if(s.startsWith('>'))inline(make('blockquote',parent),s.slice(1).trim(),doc);
+   else inline(make('p',parent),s,doc)
   }
-  article.replaceChildren(frag);source=md
+  return body
  }
- async function load(refresh=false){
-  if(!source)render(snapshot);
-  controller?.abort();
-  const request=controller=new AbortController();
-  const timer=setTimeout(()=>request.abort(),8500);
-  status.textContent='Updating…';
-  try{
-   const r=await fetch(raw+'README.md',{signal:request.signal,cache:'no-cache',credentials:'omit',referrerPolicy:'no-referrer'});
-   if(!r.ok)throw Error();
-   const md=(await r.text()).trim();
-   if(!md||md.length>120000)throw Error();
-   if(controller!==request)return;
-   const y=view.scrollTop;
-   render(md,refresh);view.scrollTop=y;
-   status.textContent=''
-  }catch{if(controller===request)status.textContent='Saved copy'}
-  finally{clearTimeout(timer)}
+ function remember(){
+  if(history[pos])history[pos].y=view.scrollTop
  }
- const current=()=>history[pos]?.page||'home';
- function hideNote(){note.hidden=retry.hidden=true;retry.removeAttribute('href')}
- function display(){
-  hideNote();
-  const where=current(),fav=where==='favorites';
-  repo.hidden=fav;library.hidden=!fav;
-  $('#edgeFav').setAttribute('aria-pressed',String(fav));
-  $('#edgeNext').disabled=pos===history.length-1;$('#edgeBack').disabled=pos<1;
-  address.value=fav?'':ABOUT+(where.startsWith('#')?where:'');
-  address.scrollLeft=0;
-  const section=where.startsWith('#')?document.getElementById('edge-'+where.slice(1)):null;
-  if(history[pos].y!=null)view.scrollTop=history[pos].y;
-  else if(section)section.scrollIntoView({block:'start'});
+ function restore(doc){
+  const where=history[pos];
+  if(where.y!=null){view.scrollTop=where.y;return}
+  const target=doc?.hash&&document.getElementById('edge-'+doc.hash.slice(1));
+  if(target&&article.contains(target))target.scrollIntoView({block:'start',behavior:'instant'});
   else view.scrollTop=0
  }
+ function save(doc,md,body=render(md,doc)){
+  if(cache.size>=12&&!cache.has(doc.key))cache.delete(cache.keys().next().value);
+  cache.set(doc.key,{md,body});
+  article.replaceChildren(body);restore(doc)
+ }
+ async function load(doc,refresh){
+  const project=P.find(p=>p.u===doc.name);
+  $('#edgeFile').textContent=doc.file;
+  $('#edgeRepo .repoHead b').textContent=doc.name;
+  $('#edgeRepo .repoLink').href=doc.url+doc.hash;
+  article.setAttribute('aria-label',project?.n||'GitHub About Me');
+  status.textContent='';
+  const cached=cache.get(doc.key);
+  if(cached){
+   if(article.firstChild!==cached.body)article.replaceChildren(cached.body);
+   restore(doc);
+   if(!refresh&&cached.md!==snapshot)return
+  }else if(doc.url===ABOUT)save(doc,snapshot);
+  else if(/\.(png|jpe?g|svg|webp)$/i.test(doc.file)){
+   const body=document.createElement('div');
+   picture(body,doc,doc.url,doc.file,true);save(doc,null,body);return
+  }else{
+   article.replaceChildren();make('p',article,'Loading '+doc.file+'…');view.scrollTop=0
+  }
+  const request=controller=new AbortController(),timer=setTimeout(()=>request.abort(),10000);
+  status.textContent=cached||doc.url===ABOUT?'Updating…':'Loading…';
+  try{
+   const r=await fetch(raw+doc.key,{signal:request.signal,cache:'no-cache',credentials:'omit',referrerPolicy:'no-referrer'});
+   if(!r.ok)throw Error();
+   const md=(await r.text()).trim();
+   if(!md||md.length>300000)throw Error();
+   if(controller!==request)return;
+   const previous=cache.get(doc.key);
+   if(previous?.md!==md||refresh){
+    if(previous)remember();
+    save(doc,md)
+   }
+   status.textContent=''
+  }catch{
+   if(controller!==request)return;
+   if(cache.has(doc.key)){status.textContent='Saved copy';return}
+   status.textContent='Offline';
+   article.replaceChildren();
+   if(project){
+    make('h1',article,project.n);
+    make('p',article,project.d);
+    if(project.r)make('p',article,project.r)
+   }
+   make('p',article,'Couldn’t load this file. Try again or use “View on GitHub” above.');
+   make('button',article,'Try again').onclick=()=>display(true)
+  }finally{clearTimeout(timer)}
+ }
+ function hideNote(){note.hidden=retry.hidden=true;retry.removeAttribute('href')}
+ function display(refresh=false){
+  hideNote();controller?.abort();controller=null;
+  const where=current(),fav=where==='favorites',doc=route(where);
+  repo.hidden=fav||!!doc?.site;library.hidden=!fav;
+  dashboard.hidden=!doc?.site;dashboard.replaceChildren();
+  $('#edgeFav').setAttribute('aria-pressed',String(fav));
+  $('#edgeNext').disabled=pos===history.length-1;$('#edgeBack').disabled=pos<1;
+  address.value=fav?'':where;address.scrollLeft=0;
+  if(fav){restore();return}
+  if(doc.site){
+   const a=make('a',dashboard,'Open dashboard in new tab ↗');
+   a.href=doc.site;a.target='_blank';a.rel='noopener noreferrer';a.className='openOutside';
+   const frame=document.createElement('iframe');
+   frame.title=doc.site.startsWith(gridURL)?'Power grid network monitoring lab':'DriftGuard';
+   frame.setAttribute('sandbox','allow-scripts allow-popups');frame.referrerPolicy='no-referrer';
+   frame.src=doc.site;dashboard.append(frame);view.scrollTop=0;return
+  }
+  load(doc,refresh)
+ }
  function visit(page){
-  if(history[pos])history[pos].y=view.scrollTop;
+  remember();
   if(page!==current()||pos<0){
    history.splice(pos+1);history.push({page});pos++
   }else history[pos].y=null;
@@ -2707,21 +2844,36 @@ const edgeReader=(()=>{
  }
  function step(delta){
   if(!history[pos+delta])return;
-  history[pos].y=view.scrollTop;pos+=delta;display()
+  remember();pos+=delta;display()
  }
+ function navigate(url){
+  const doc=route(url);
+  if(!doc)return false;
+  visit(doc.site||doc.url+doc.hash);return true
+ }
+ document.addEventListener('click',e=>{
+  if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  const a=e.target.closest('a[href]');
+  if(!a||a.matches('.repoLink,.openOutside,#edgeRetry,[download]'))return;
+  const doc=route(a.href),inside=view.contains(a);
+  if(!doc||(!inside&&doc.name==='about-me'))return;
+  e.preventDefault();
+  if(!inside)open('web');
+  navigate(a.href)
+ });
  $('#edgeBack').onclick=()=>step(-1);
  $('#edgeNext').onclick=()=>step(1);
- $('#edgeHome').onclick=()=>visit('home');
- $('#edgeFav').onclick=()=>current()==='favorites'?visit('home'):visit('favorites');
- $('#edgeReload').onclick=()=>{if(current()==='favorites')favorites();else load(true)};
+ $('#edgeHome').onclick=()=>visit(ABOUT);
+ $('#edgeFav').onclick=()=>current()==='favorites'?visit(ABOUT):visit('favorites');
+ $('#edgeReload').onclick=()=>{if(current()==='favorites')favorites();else{remember();display(true)}};
  function showHint(text){
   hideNote();hint.textContent=text;note.hidden=false
  }
- address.onfocus=()=>{address.select();showHint('Search Bing or open a website in a new tab')};
+ address.onfocus=()=>{address.select();showHint('Projects open here. Web searches and other sites open in a new tab.')};
  address.onblur=()=>{if(retry.hidden)hideNote()};
- address.oninput=()=>showHint('Press Enter to search Bing or open a website in a new tab');
+ address.oninput=()=>showHint('Press Enter to search Bing or open an address.');
  address.onkeydown=e=>{
-  if(e.key==='Escape'){address.value=current()==='favorites'?'':ABOUT;hideNote();address.blur()}
+  if(e.key==='Escape'){address.value=current()==='favorites'?'':current();hideNote();address.blur()}
  };
  function destination(value){
   // Never navigate to script, file or custom protocols, or credential-bearing URLs.
@@ -2742,12 +2894,13 @@ const edgeReader=(()=>{
   const value=address.value.trim(),url=value&&destination(value);
   if(!url){showHint('Enter a search or a valid HTTP or HTTPS address.');address.focus();hint.textContent='Enter a search or a valid HTTP or HTTPS address.';return}
   address.blur();
+  if(navigate(url))return;
   showHint('If the tab did not open, use this link.');
   retry.href=url;retry.hidden=false;
   retry.click()
  };
  return function start(){
-  history=[];pos=-1;$('#favSearch').value='';favorites();visit('home');load()
+  history=[];pos=-1;$('#favSearch').value='';favorites();visit(ABOUT)
  }
 })();
 const slides=T.map((t,i)=>t.photo?i:-1).filter(i=>i>=0);
