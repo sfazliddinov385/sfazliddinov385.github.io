@@ -547,6 +547,13 @@ a.di::after{content:"";position:absolute;left:28px;top:37px;width:15px;height:15
 <div id="hello">
  <div id="signIn" role="group" aria-label="BeckOS automatic sign-in">
   <div class="logPortrait"><svg class="ic" aria-hidden="true"><use href="#i-me"/></svg></div>
+  <div id="loginPrompt" hidden>
+   <div>Beck Fazliddinov</div>
+   <button id="playLogin" type="button" aria-label="Continue with sound">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M2 9h5l6-5v16l-6-5H2z"/><path d="M16 8q4 4 0 8M19 5q7 7 0 14" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+    <span>Click anywhere to continue</span>
+   </button>
+  </div>
   <div class="typing" aria-hidden="true">
    <div class="loginLine active" id="autoName" data-label="User name"></div>
    <div class="loginLine" id="autoDots" data-label="Password"></div>
@@ -554,7 +561,6 @@ a.di::after{content:"";position:absolute;left:28px;top:37px;width:15px;height:15
   </div>
  </div>
  <div id="introOptions">
-  <button id="enableIntroAudio" type="button" hidden>Enable sound</button>
   <button id="skipLogin" type="button">Skip</button>
  </div>
  <div id="wel" role="status" hidden><i></i>Welcome</div>
@@ -1056,6 +1062,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #signIn,#signedOut{display:flex;align-items:center;flex-direction:column}
 #signIn{margin-bottom:32px}
 #hello.waiting{cursor:pointer}
+#loginPrompt{height:69px;display:grid;justify-items:center;gap:2px;font:23px/1.15 var(--ui)}
+#loginPrompt:not([hidden])+.typing{display:none}
+#playLogin{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:4px 12px;font:15px/1.25 var(--ui);color:white;border:1px solid transparent;border-radius:4px;background:transparent;text-shadow:0 1px 3px #10365a;cursor:pointer}
+#playLogin:hover,#playLogin:focus-visible{background:#00438255;border-color:#ffffff80}
 .logPortrait{position:relative;width:126px;height:126px;margin:0 auto 19px;display:grid;place-items:center;border-radius:9px;border:1px solid #2e506c;background:linear-gradient(152deg,#ffffffd9,#9dc5e2a8 32%,#edf8ffb0 66%,#78abc9c7);box-shadow:inset 0 0 0 1px #fffd,inset 0 0 3px 2px #fff5,0 2px 9px #00274c96}
 .logPortrait:after{content:"";position:absolute;inset:2px 2px 44%;border-radius:6px;background:linear-gradient(157deg,#fff6,#fff0 90%);clip-path:polygon(0 0,100% 0,100% 61%,0 100%)}
 .logPortrait .ic{font-size:112px;background:white;border:1px solid #365973;box-shadow:0 0 0 1px #ffffffcf;border-radius:3px;overflow:hidden}
@@ -1699,7 +1709,7 @@ function soundControls(){
 // The visual Welcome screen can finish (or be skipped) independently.
 function bootSound(){
  if(!volume||!useBoot)return;
- const events=['pointerdown','touchend','click','keydown'];
+ const events=['pointerdown','pointerup','touchend','click','keydown'];
  let pending=true;
  function ready(){
   if(!pending||context?.state!=='running')return;
@@ -2218,7 +2228,7 @@ const startup=(()=>{
  function handoff(){
   stop();hello.inert=false;
   if(!signingIn||loginRunning)return;
-  loginRunning=true;typeLogin()
+  soundReady()
  }
  function tick(now){
   const ms=now-started;
@@ -2244,7 +2254,9 @@ const hello=$('#hello'),options=$('#introOptions'),bootSkip=$('#bootSkip');
 const autoName=$('#autoName'),autoDots=$('#autoDots'),goArrow=$('#goArrow');
 const welcome=$('#wel'),signedOut=$('#signedOut'),signIn=$('#signIn');
 let loginTimer,fadeTimer,signingIn=false,keyBuffers,loginRunning=false;
-const skipLogin=$('#skipLogin'),gestures=['pointerdown','touchend','click','keydown'];
+const loginPrompt=$('#loginPrompt'),skipLogin=$('#skipLogin');
+const gestures=['pointerdown','pointerup','touchend','click','keydown'];
+let audioFallback;
 function lockDesktop(lock){
  for(const node of $$('#desk,#task,#start,.win,.pop,#menu'))node.toggleAttribute('inert',lock)
 }
@@ -2259,6 +2271,7 @@ function prepareClicks(){
  try{
   const ctx=getAudio();
   ctx.addEventListener('statechange',soundReady);
+  if(useBoot)clip('boot').catch(()=>{});
   if(!keyBuffers){
    keyBuffers=JSON.parse($('#keySounds').textContent).map(raw=>{
     const bytes=Uint8Array.from(atob(raw),c=>c.charCodeAt(0));
@@ -2286,21 +2299,33 @@ function unlockTyping(e){
  if(!signingIn||!e.isTrusted||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
  if(e.type==='keydown'&&['Tab','Shift','Escape'].includes(e.key))return;
  if(context?.state!=='running')prepareClicks();
- soundReady()
+ soundReady();
+ // If the browser denies sound even after a tap, don't trap the visitor.
+ if(!loginRunning&&!hello.inert&&context?.state!=='running'&&!audioFallback){
+  audioFallback=setTimeout(()=>soundReady(true),1400)
+ }
 }
-// A browser may require a tap for sound. The visuals always continue.
-function soundReady(){
- if(!signingIn)return;
- const waiting=context?.state!=='running';
- hello.classList.toggle('waiting',waiting);
- $('#enableIntroAudio').hidden=!waiting||!context
+function clearAudioWait(){
+ clearTimeout(audioFallback);audioFallback=0;
+ loginPrompt.hidden=true;hello.classList.remove('waiting')
+}
+function soundReady(allowSilent=false){
+ if(!signingIn||loginRunning)return;
+ // Autoplay may unlock during the boot animation. Wait for both stages.
+ const blocked=volume && context && context.state!=='running' && context.state!=='closed';
+ if(blocked && allowSilent!==true){
+  loginPrompt.hidden=false;hello.classList.add('waiting');return
+ }
+ clearAudioWait();
+ if(hello.inert)return;
+ loginRunning=true;typeLogin()
 }
 function finishLogin(){
  if(!signingIn)return;
  signingIn=false;clearTimeout(loginTimer);
  for(const type of gestures)document.removeEventListener(type,unlockTyping,true);
  context?.removeEventListener('statechange',soundReady);
- startup.stop();hello.inert=false;hello.classList.remove('waiting');
+ startup.stop();hello.inert=false;clearAudioWait();
  options.hidden=true;signIn.hidden=true;welcome.hidden=false;
  enter();bootSound()
 }
@@ -2345,6 +2370,7 @@ function beginLogin(){
  autoName.textContent=autoDots.textContent='';
  goArrow.classList.remove('pressed');
  hello.inert=true;
+ $('#playLogin span').textContent=matchMedia('(pointer:coarse)').matches?'Tap anywhere to continue':'Click anywhere to continue';
  prepareClicks();
  startup.run();
  for(const type of gestures)document.addEventListener(type,unlockTyping,{capture:true,passive:true});
