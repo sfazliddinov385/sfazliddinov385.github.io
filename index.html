@@ -1656,8 +1656,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],ic=
 const ext='target="_blank" rel="noopener"',small=matchMedia('(max-width:640px)'),calm=matchMedia('(prefers-reduced-motion:reduce)');
 const store={get(k){try{return localStorage.getItem(k)}catch(e){}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const wavNames={"startup":"Windows Startup.wav","logon":"Windows Logon Sound.wav","logoff":"Windows Logoff Sound.wav","shutdown":"Windows Shutdown.wav","minimize":"Windows Minimize.wav","restore":"Windows Restore.wav","navigation":"Windows Navigation Start.wav","menu":"Windows Menu Command.wav","notify":"Windows Notify.wav","warning":"Windows Exclamation.wav","critical":"Windows Critical Stop.wav","error":"Windows Error.wav","default":"Windows Default.wav","ding":"Windows Ding.wav","balloon":"Windows Balloon.wav","recycle":"Windows Recycle.wav","info":"Windows Information Bar.wav","batteryCritical":"Windows Battery Critical.wav","batteryLow":"Windows Battery Low.wav","feed":"Windows Feed Discovered.wav","deviceFail":"Windows Hardware Fail.wav","deviceIn":"Windows Hardware Insert.wav","deviceOut":"Windows Hardware Remove.wav","popup":"Windows Pop-up Blocked.wav","print":"Windows Print complete.wav","ringIn":"Windows Ringin.wav","ringOut":"Windows Ringout.wav","uac":"Windows User Account Control.wav","boot":"Startup.wav"};
-/* PCM WAV recordings embedded below. No audio is requested from a server.
-   The four-second boot chime, the short Windows Startup.wav event and
+/* The four-second boot chime, the short Windows Startup.wav event and
    Windows Logon Sound.wav are three different recordings. */
 const soundLabels=[
  ['boot','Windows Startup'],['logon','Windows Logon'],['logoff','Windows Logoff'],
@@ -1680,22 +1679,62 @@ let volume=100,lastVolume=100,useBoot=true;
 let scheme=store.get('win7Scheme')==='default'?'default':'full';
 let activeSound='boot',context,master;
 const cachedClips=new Map(),channels=new Map();
-function getAudio(){
- if(!context){
+const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||
+ (navigator.maxTouchPoints>1&&/Macintosh|MacIntel/.test(navigator.userAgent+' '+navigator.platform));
+let renewAudio=false;
+function getAudio(fresh=false){
+ if(fresh||!context||context.state==='closed'){
   const Engine=window.AudioContext||window.webkitAudioContext;
-  context=new Engine();
-  master=context.createGain();
-  master.gain.value=volume/100;
-  master.connect(context.destination);
+  const next=new Engine(),output=next.createGain();
+  output.gain.value=volume/100;
+  output.connect(next.destination);
+  if(context){
+   silence();
+   context.removeEventListener('statechange',soundReady);
+   master.disconnect();
+   if(context.state!=='closed')context.close().catch(()=>{});
+   cachedClips.clear();
+   keyBuffers=null
+  }
+  context=next;master=output;renewAudio=false
  }
  if(context.state==='suspended'||context.state==='interrupted')context.resume().catch(()=>{});
  return context
 }
+// iOS can restore a page with a silent audio device even if state is "running".
+// Reconnect on a trusted tap, before the desktop translates touchend to click.
+function leaveAudio(){
+ if(!context)return;
+ silence();
+ if(isIOS)renewAudio=true
+}
+function resumeAudio(e){
+ if(!context||document.hidden||!e.isTrusted)return;
+ if(!renewAudio&&context.state==='running')return;
+ try{
+  getAudio(renewAudio||(isIOS&&context.state==='interrupted'));
+  if(signingIn){prepareClicks();soundReady()}
+ }catch{/* Retry during the next interaction if the browser blocks audio. */}
+}
+window.addEventListener('pagehide',leaveAudio);
+window.addEventListener('pageshow',e=>{if(e.persisted)leaveAudio()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leaveAudio()});
+for(const type of ['pointerup','touchend','click','keydown']){
+ document.addEventListener(type,resumeAudio,{capture:true,passive:true})
+}
+// Some in-app browsers cover the page without sending any lifecycle events.
+window.addEventListener('click',e=>{
+ if(!isIOS||!context||e.defaultPrevented)return;
+ const link=e.target.closest?.('a[href]');
+ if(link&&link.origin!==location.origin)renewAudio=true
+});
 function clip(k){
  if(!cachedClips.has(k)){
-  const load=ext=>fetch('sounds/'+encodeURIComponent(k)+ext).then(r=>{if(!r.ok)throw Error('Sound unavailable');return r.arrayBuffer()}).then(data=>context.decodeAudioData(data));
+  const ctx=context;
+  const load=ext=>fetch('sounds/'+encodeURIComponent(k)+ext).then(r=>{if(!r.ok)throw Error('Sound unavailable');return r.arrayBuffer()}).then(data=>ctx.decodeAudioData(data));
   const request=k==='boot'?load('.mp3').catch(()=>load('.wav')):load('.wav');
-  cachedClips.set(k,request.catch(e=>{cachedClips.delete(k);throw e}))
+  cachedClips.set(k,request);
+  request.catch(()=>{if(cachedClips.get(k)===request)cachedClips.delete(k)})
  }
  return cachedClips.get(k)
 }
@@ -2172,17 +2211,15 @@ async function drawPDF(reader,data){
 }
 // iOS in-app browsers can ignore download links. Keep a plain, same-tab
 // PDF link working even before the reader (or the file share API) is ready.
-const iosPDF=/iPhone|iPad|iPod/i.test(navigator.userAgent)||
- (navigator.maxTouchPoints>1&&/Macintosh|MacIntel/.test(navigator.userAgent+' '+navigator.platform));
 const pdfName=downloadPDF.download;
-if(iosPDF){
+if(isIOS){
  downloadPDF.removeAttribute('download');
  downloadPDF.textContent='Open PDF';
  pages.querySelector('img').alt='Sarvarbek Fazliddinov, resume. Open the PDF for the full text.';
  $('#pdfHelp').hidden=false
 }
 function preparePDFShare(bytes){
- if(!iosPDF||!navigator.share||!navigator.canShare)return;
+ if(!isIOS||!navigator.share||!navigator.canShare)return;
  try{
   const file=new File([bytes],pdfName,{type:'application/pdf'});
   const payload={files:[file]};
@@ -2628,7 +2665,10 @@ $$('.evidenceZoom').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',b.get
 
 $('#sd').onclick=()=>power('off');
 $('#pm').onclick=e=>{const b=bounds(e.currentTarget);showMenu([['orb','Restart',()=>power('restart')],['card','Log off',()=>logoff()]],b.right+4,b.top-40)};
-function power(how){hideStart();play(false);const p=$('#pow'),t=$('#pt2');p.hidden=false;p.className='';t.textContent=how=='off'?'Shutting down':'Restarting';sfx('shutdown');for(const k in W)if(W[k].open){W[k].open=W[k].min=false;W[k].el.hidden=true}cur=null;bar();
+function power(how){
+ // Restart is also a manual audio reset, while the menu tap is still active.
+ if(how==='restart'&&isIOS){try{getAudio(true)}catch{}}
+ hideStart();play(false);const p=$('#pow'),t=$('#pt2');p.hidden=false;p.className='';t.textContent=how=='off'?'Shutting down':'Restarting';sfx('shutdown');for(const k in W)if(W[k].open){W[k].open=W[k].min=false;W[k].el.hidden=true}cur=null;bar();
  const start=()=>{p.className='';p.onclick=null;removeEventListener('keydown',start);p.hidden=true;beginLogin()};
  setTimeout(()=>{if(how!='off')return start();p.className='idle';t.textContent='Press any key or click to turn it back on';p.onclick=start;addEventListener('keydown',start)},1500)}
 
